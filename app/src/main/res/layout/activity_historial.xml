@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#121212"
+    android:padding="12dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="📍 Historial de Trayectos"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="#00E676"
+        android:gravity="center"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- Lista de trayectos -->
+    <ListView
+        android:id="@+id/lvTrayectos"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@android:color/transparent"
+        android:divider="@android:color/transparent"
+        android:dividerHeight="6dp"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- Tarjeta de detalles -->
+    <TextView
+        android:id="@+id/tvDetallesTrayecto"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Selecciona un trayecto para ver los detalles..."
+        android:textSize="13sp"
+        android:textColor="#B0BEC5"
+        android:background="#1E1E1E"
+        android:padding="12dp"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- Mapa -->
+    <org.osmdroid.views.MapView
+        android:id="@+id/mapHistorial"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.2"/>
+
+</LinearLayout>

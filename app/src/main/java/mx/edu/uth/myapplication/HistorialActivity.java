@@ -7,12 +7,14 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -77,6 +79,23 @@ public class HistorialActivity extends AppCompatActivity {
             btnOrdenar.setText(masRecientesPrimero ? "Más recientes" : "Más antiguos");
             filtrarYOrdenar(etBuscar.getText().toString());
         });
+
+        // Pulsación larga en un elemento para eliminarlo y refrescar el filtro actual
+        lvHistorial.setOnItemLongClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < listaFiltrada.size()) {
+                RegistroTrayecto seleccionado = listaFiltrada.get(position);
+                eliminarTrayectoLocal(seleccionado, etBuscar.getText().toString());
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private void eliminarTrayectoLocal(RegistroTrayecto item, String textoFiltro) {
+        if (listaOriginal.remove(item)) {
+            filtrarYOrdenar(textoFiltro);
+            Toast.makeText(this, "Eliminado: " + item.nombre, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void cargarTrayectosEjemplo() {
@@ -87,18 +106,25 @@ public class HistorialActivity extends AppCompatActivity {
     }
 
     private void filtrarYOrdenar(String texto) {
-        String query = texto.trim().toLowerCase(Locale.getDefault());
+        String query = texto == null ? "" : texto.trim().toLowerCase(Locale.getDefault());
         listaFiltrada.clear();
 
         for (RegistroTrayecto item : listaOriginal) {
-            if (query.isEmpty() || item.nombre.toLowerCase(Locale.getDefault()).contains(query)) {
+            boolean coincideNombre = item.nombre.toLowerCase(Locale.getDefault()).contains(query);
+            boolean coincideFecha = item.getFechaFormateada().toLowerCase(Locale.getDefault()).contains(query);
+            if (query.isEmpty() || coincideNombre || coincideFecha) {
                 listaFiltrada.add(item);
             }
         }
 
-        Collections.sort(listaFiltrada, (a, b) -> masRecientesPrimero
-                ? Long.compare(b.fechaMs, a.fechaMs)
-                : Long.compare(a.fechaMs, b.fechaMs));
+        Collections.sort(listaFiltrada, new Comparator<RegistroTrayecto>() {
+            @Override
+            public int compare(RegistroTrayecto a, RegistroTrayecto b) {
+                return masRecientesPrimero
+                        ? Long.compare(b.fechaMs, a.fechaMs)
+                        : Long.compare(a.fechaMs, b.fechaMs);
+            }
+        });
 
         adapter.notifyDataSetChanged();
     }

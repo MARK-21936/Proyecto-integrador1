@@ -21,9 +21,9 @@ public class MainActivity extends AppCompatActivity {
     private long segundos = 0;
     private boolean pausado = false;
     private double distanciaMetros = 0.0;
-    private final Runnable runnableCronometro = new Runnable() {
     private final List<Location> puntos = new ArrayList<>();
 
+    private final Runnable runnableCronometro = new Runnable() {
         @Override
         public void run() {
             if (!pausado) {
@@ -63,11 +63,23 @@ public class MainActivity extends AppCompatActivity {
     // Llama este método cada vez que llegue una nueva coordenada Location
     public void agregarPunto(Location nuevaUbicacion) {
         if (pausado || nuevaUbicacion == null) return;
+        if (nuevaUbicacion.hasAccuracy() && nuevaUbicacion.getAccuracy() > 50f) return;
+
         if (!puntos.isEmpty()) {
             Location anterior = puntos.get(puntos.size() - 1);
             distanciaMetros += anterior.distanceTo(nuevaUbicacion);
         }
         puntos.add(nuevaUbicacion);
+        actualizarMetricas();
+    }
+
+    public void reiniciarTrayecto() {
+        segundos = 0;
+        distanciaMetros = 0.0;
+        pausado = false;
+        puntos.clear();
+        actualizarTextoBotonPausa();
+        actualizarCronometro();
         actualizarMetricas();
     }
 

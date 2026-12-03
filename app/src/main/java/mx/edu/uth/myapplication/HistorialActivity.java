@@ -7,7 +7,9 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ListView;
+
 import androidx.appcompat.app.AppCompatActivity;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,9 +18,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class HistorialActivity extends AppCompatActivity {
-    // Commit 2: ajuste de historial
-
-    // Commit 3: revision final de historial
 
     public static class RegistroTrayecto {
         public final String nombre;
@@ -36,7 +35,7 @@ public class HistorialActivity extends AppCompatActivity {
 
         @Override
         public String toString() {
-            return nombre + " " + getFechaFormateada();
+            return nombre + " · " + getFechaFormateada();
         }
     }
 
@@ -62,8 +61,7 @@ public class HistorialActivity extends AppCompatActivity {
 
         etBuscar.addTextChangedListener(new TextWatcher() {
             @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -71,8 +69,7 @@ public class HistorialActivity extends AppCompatActivity {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {
-            }
+            public void afterTextChanged(Editable s) {}
         });
 
         btnOrdenar.setOnClickListener(v -> {
@@ -84,7 +81,7 @@ public class HistorialActivity extends AppCompatActivity {
 
     private void cargarTrayectosEjemplo() {
         listaOriginal.clear();
-        listaOriginal.add(new RegistroTrayecto("Trayecto Calpan UTH", System.currentTimeMillis() - 7200000L));
+        listaOriginal.add(new RegistroTrayecto("Trayecto Calpan - UTH", System.currentTimeMillis() - 7200000L));
         listaOriginal.add(new RegistroTrayecto("Ruta Xalmimilulco", System.currentTimeMillis()));
         filtrarYOrdenar("");
     }

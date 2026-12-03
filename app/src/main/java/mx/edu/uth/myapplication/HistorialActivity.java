@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class HistorialActivity extends AppCompatActivity {
+    // Commit 2: ajuste de historial
 
     public static class RegistroTrayecto {
         public final String nombre;

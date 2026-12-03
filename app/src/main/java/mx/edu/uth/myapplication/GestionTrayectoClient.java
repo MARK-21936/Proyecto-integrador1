@@ -2,7 +2,9 @@ package mx.edu.uth.myapplication;
 
 import android.os.Handler;
 import android.os.Looper;
+
 import org.json.JSONObject;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -16,7 +18,7 @@ import java.util.concurrent.Executors;
 public class GestionTrayectoClient {
 
     public interface ResultadoCallback {
-        void onok(String mensaje);
+        void onOk(String mensaje);
         void onError(String detalle);
     }
 
@@ -24,13 +26,16 @@ public class GestionTrayectoClient {
     private final ExecutorService pool = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
 
-    public void renombrarTrayecto(String usuario, String nombreActual, String nuevoNombre, ResultadoCallback cb) {
+    public void renombrarTrayecto(String usuario, String nombreActual, String nuevoNombre,
+                                  ResultadoCallback cb) {
         pool.execute(() -> {
             HttpURLConnection conn = null;
             try {
                 URL url = new URL(BASE_WS + "renombrar_trayecto.php");
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("POST");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
                 conn.setRequestProperty("Content-Type", "application/json; charset=UTF-8");
                 conn.setDoOutput(true);
 
@@ -41,12 +46,13 @@ public class GestionTrayectoClient {
 
                 try (OutputStream os = conn.getOutputStream()) {
                     os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
+                    os.flush();
                 }
 
                 String respuesta = leerRespuesta(conn);
                 int code = conn.getResponseCode();
                 if (code >= 200 && code < 300) {
-                    main.post(() -> cb.onok("Trayecto renombrado: " + respuesta));
+                    main.post(() -> cb.onOk("Trayecto renombrado: " + respuesta));
                 } else {
                     main.post(() -> cb.onError("HTTP " + code + ": " + respuesta));
                 }
@@ -67,11 +73,13 @@ public class GestionTrayectoClient {
                 URL url = new URL(BASE_WS + "eliminar_trayecto.php" + query);
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod("GET");
+                conn.setConnectTimeout(10000);
+                conn.setReadTimeout(10000);
 
                 String respuesta = leerRespuesta(conn);
                 int code = conn.getResponseCode();
                 if (code >= 200 && code < 300) {
-                    main.post(() -> cb.onok("Trayecto eliminado: " + respuesta));
+                    main.post(() -> cb.onOk("Trayecto eliminado: " + respuesta));
                 } else {
                     main.post(() -> cb.onError("HTTP " + code + ": " + respuesta));
                 }

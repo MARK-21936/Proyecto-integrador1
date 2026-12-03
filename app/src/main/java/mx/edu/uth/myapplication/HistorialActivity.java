@@ -18,6 +18,8 @@ import java.util.Locale;
 public class HistorialActivity extends AppCompatActivity {
     // Commit 2: ajuste de historial
 
+    // Commit 3: revision final de historial
+
     public static class RegistroTrayecto {
         public final String nombre;
         public final long fechaMs;

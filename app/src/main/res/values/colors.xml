@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <color name="gps_primary">#0F766E</color>
+    <color name="gps_primary_dark">#115E59</color>
+    <color name="gps_accent">#F59E0B</color>
+    <color name="gps_bg">#F8FAFC</color>
+    <color name="gps_surface">#FFFFFF</color>
+    <color name="gps_text_primary">#0F172A</color>
+    <color name="gps_text_secondary">#475569</color>
+    <color name="gps_danger">#DC2626</color>
 </resources>

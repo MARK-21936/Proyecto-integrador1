@@ -8,6 +8,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -46,6 +47,31 @@ public class GestionTrayectoClient {
                 int code = conn.getResponseCode();
                 if (code >= 200 && code < 300) {
                     main.post(() -> cb.onok("Trayecto renombrado: " + respuesta));
+                } else {
+                    main.post(() -> cb.onError("HTTP " + code + ": " + respuesta));
+                }
+            } catch (Exception e) {
+                main.post(() -> cb.onError("Error: " + e.getMessage()));
+            } finally {
+                if (conn != null) conn.disconnect();
+            }
+        });
+    }
+
+    public void eliminarTrayecto(String usuario, String nombreTrayecto, ResultadoCallback cb) {
+        pool.execute(() -> {
+            HttpURLConnection conn = null;
+            try {
+                String query = "?usuario=" + URLEncoder.encode(usuario, "UTF-8")
+                        + "&trayecto=" + URLEncoder.encode(nombreTrayecto, "UTF-8");
+                URL url = new URL(BASE_WS + "eliminar_trayecto.php" + query);
+                conn = (HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+
+                String respuesta = leerRespuesta(conn);
+                int code = conn.getResponseCode();
+                if (code >= 200 && code < 300) {
+                    main.post(() -> cb.onok("Trayecto eliminado: " + respuesta));
                 } else {
                     main.post(() -> cb.onError("HTTP " + code + ": " + respuesta));
                 }

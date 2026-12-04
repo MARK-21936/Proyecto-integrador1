@@ -15,11 +15,11 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TextView tvCronometro, tvDistancia, tvPuntos;
-    private Button btnPausa;
+    private TextView tvEstado, tvUltimaCoordenada;
+    private Button btnCaptura;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private long segundos = 0;
-    private boolean pausado = false;
+    private boolean pausado = true;
     private double distanciaMetros = 0.0;
     private final List<Location> puntos = new ArrayList<>();
 
@@ -28,7 +28,7 @@ public class MainActivity extends AppCompatActivity {
         public void run() {
             if (!pausado) {
                 segundos++;
-                actualizarCronometro();
+                actualizarEstado();
             }
             handler.postDelayed(this, 1000);
         }
@@ -39,64 +39,57 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        tvCronometro = findViewById(R.id.tvCronometro);
-        tvDistancia = findViewById(R.id.tvDistancia);
-        tvPuntos = findViewById(R.id.tvPuntos);
-        btnPausa = findViewById(R.id.btnPausa);
+        tvEstado = findViewById(R.id.tvEstado);
+        tvUltimaCoordenada = findViewById(R.id.tvUltimaCoordenada);
+        btnCaptura = findViewById(R.id.btnCaptura);
 
-        actualizarTextoBotonPausa();
-        btnPausa.setOnClickListener(v -> {
+        btnCaptura.setOnClickListener(v -> {
             pausado = !pausado;
-            actualizarTextoBotonPausa();
+            btnCaptura.setText(pausado ? "Iniciar captura" : "Pausar captura");
+            actualizarEstado();
         });
 
-        actualizarCronometro();
-        actualizarMetricas();
-        handler.removeCallbacks(runnableCronometro);
+        actualizarEstado();
+        actualizarCoordenada(null);
         handler.postDelayed(runnableCronometro, 1000);
-    }
-
-    private void actualizarTextoBotonPausa() {
-        btnPausa.setText(pausado ? "Reanudar" : "Pausar");
     }
 
     // Llama este método cada vez que llegue una nueva coordenada Location
     public void agregarPunto(Location nuevaUbicacion) {
         if (pausado || nuevaUbicacion == null) return;
-        if (nuevaUbicacion.hasAccuracy() && nuevaUbicacion.getAccuracy() > 50f) return;
-
         if (!puntos.isEmpty()) {
             Location anterior = puntos.get(puntos.size() - 1);
             distanciaMetros += anterior.distanceTo(nuevaUbicacion);
         }
         puntos.add(nuevaUbicacion);
-        actualizarMetricas();
+        actualizarCoordenada(nuevaUbicacion);
+        actualizarEstado();
     }
 
-    public void reiniciarTrayecto() {
-        segundos = 0;
-        distanciaMetros = 0.0;
-        pausado = false;
-        puntos.clear();
-        actualizarTextoBotonPausa();
-        actualizarCronometro();
-        actualizarMetricas();
-    }
-
-    private void actualizarCronometro() {
+    private void actualizarEstado() {
         long h = segundos / 3600;
         long m = (segundos % 3600) / 60;
         long s = segundos % 60;
-        tvCronometro.setText(String.format(Locale.getDefault(), "%02d:%02d:%02d", h, m, s));
+        String tiempo = String.format(Locale.getDefault(), "%02d:%02d:%02d", h, m, s);
+
+        String distanciaTexto = distanciaMetros >= 1000
+                ? String.format(Locale.getDefault(), "%.2f km", distanciaMetros / 1000.0)
+                : String.format(Locale.getDefault(), "%.0f m", distanciaMetros);
+
+        String estado = pausado ? "Captura pausada" : "Capturando";
+        tvEstado.setText(String.format(Locale.getDefault(),
+                "Estado: %s | %s | %s | Puntos: %d",
+                estado, tiempo, distanciaTexto, puntos.size()));
     }
 
-    private void actualizarMetricas() {
-        tvPuntos.setText("Puntos: " + puntos.size());
-        if (distanciaMetros >= 1000) {
-            tvDistancia.setText(String.format(Locale.getDefault(), "Distancia: %.2f km", distanciaMetros / 1000.0));
-        } else {
-            tvDistancia.setText(String.format(Locale.getDefault(), "Distancia: %.0f m", distanciaMetros));
+    private void actualizarCoordenada(Location ubicacion) {
+        if (ubicacion == null) {
+            tvUltimaCoordenada.setText("Lat: 0.0, Lon: 0.0");
+            return;
         }
+        tvUltimaCoordenada.setText(String.format(Locale.getDefault(),
+                "Lat: %.6f, Lon: %.6f",
+                ubicacion.getLatitude(), ubicacion.getLongitude()));
     }
 
     @Override

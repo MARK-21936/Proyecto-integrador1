@@ -1,5 +1,6 @@
 package mx.edu.uth.myapplication;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -58,7 +59,6 @@ public class HistorialActivity extends AppCompatActivity {
         adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, listaFiltrada);
         lvHistorial.setAdapter(adapter);
 
-        // Ejemplo inicial (puedes llenar listaOriginal desde tu respuesta JSON del web service)
         cargarTrayectosEjemplo();
 
         etBuscar.addTextChangedListener(new TextWatcher() {
@@ -80,7 +80,18 @@ public class HistorialActivity extends AppCompatActivity {
             filtrarYOrdenar(etBuscar.getText().toString());
         });
 
-        // Pulsación larga en un elemento para eliminarlo y refrescar el filtro actual
+        // Clic en un trayecto para abrir MainActivity y mostrarlo en el mapa
+        lvHistorial.setOnItemClickListener((parent, view, position, id) -> {
+            if (position >= 0 && position < listaFiltrada.size()) {
+                RegistroTrayecto seleccionado = listaFiltrada.get(position);
+                Intent intent = new Intent(HistorialActivity.this, MainActivity.class);
+                intent.putExtra("nombre_trayecto", seleccionado.nombre);
+                intent.putExtra("fecha_ms", seleccionado.fechaMs);
+                startActivity(intent);
+            }
+        });
+
+        // Pulsación larga para eliminar un trayecto local
         lvHistorial.setOnItemLongClickListener((parent, view, position, id) -> {
             if (position >= 0 && position < listaFiltrada.size()) {
                 RegistroTrayecto seleccionado = listaFiltrada.get(position);

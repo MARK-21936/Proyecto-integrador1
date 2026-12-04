@@ -64,13 +64,14 @@
             android:textStyle="bold"
             android:padding="12dp"
             android:layout_marginBottom="12dp" />
+
         <Button
             android:id="@+id/btnIrHistorial"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Ver Trayectos Pasados"
             android:backgroundTint="@android:color/holo_orange_dark"
-            android:layout_marginTop="8dp"/>
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:id="@+id/tvEstado"
